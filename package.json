@@ -1,0 +1,11 @@
+{
+  "name": "moabogi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "저장한 인스타그램 게시물을 시트, 지도, 학습 코스로 정리하는 웹 앱",
+  "scripts": {
+    "test": "node --test tests/parser.test.js tests/store.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "start": "python3 -m http.server 8000"
+  }
+}
