@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>모아보기 · 저장한 게시물을 쓸모 있게</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">◎</span>
+        <div>
+          <strong>모아보기</strong>
+          <small>저장한 게시물을 쓸모 있게</small>
+        </div>
+      </div>
+
+      <div class="side-head">
+        <span>컬렉션</span>
+        <button id="btn-new" class="btn-ghost" type="button">+ 새 컬렉션</button>
+      </div>
+      <ul id="collection-list" class="collection-list"></ul>
+
+      <div class="side-foot">
+        <button id="btn-samples" class="btn-ghost" type="button">샘플 불러오기</button>
+        <button id="btn-reset" class="btn-ghost danger" type="button">전체 초기화</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="empty" class="empty" hidden>
+        <h1>저장만 해 두고 다시 안 보는 게시물,<br>주제에 맞게 정리해 드려요</h1>
+        <p>컬렉션을 만들고 게시물 링크와 캡션을 붙여 넣으면<br>정보는 <b>시트</b>로, 맛집·데이트는 <b>지도</b>로, 스킬은 <b>학습 코스</b>로 바뀝니다.</p>
+        <div class="empty-actions">
+          <button id="btn-empty-samples" class="btn-primary" type="button">샘플로 먼저 보기</button>
+          <button id="btn-empty-new" class="btn" type="button">새 컬렉션 만들기</button>
+        </div>
+      </section>
+
+      <section id="workspace" hidden>
+        <header class="col-header">
+          <div class="col-title-row">
+            <input id="col-name" class="col-name" type="text" aria-label="컬렉션 이름" maxlength="40">
+            <button id="btn-delete-col" class="btn-ghost danger" type="button">컬렉션 삭제</button>
+          </div>
+          <div class="theme-row">
+            <span class="theme-label">보기 방식</span>
+            <div id="theme-switch" class="theme-switch" role="tablist"></div>
+            <span id="theme-hint" class="theme-hint"></span>
+          </div>
+        </header>
+
+        <details id="add-panel" class="add-panel">
+          <summary>+ 게시물 추가</summary>
+          <form id="add-form" class="add-form">
+            <label>
+              <span>게시물 링크</span>
+              <input id="in-url" type="url" placeholder="https://www.instagram.com/p/..." autocomplete="off">
+            </label>
+            <label>
+              <span>캡션 (게시물 본문을 그대로 붙여 넣기)</span>
+              <textarea id="in-caption" rows="6" placeholder="📍 가게 이름&#10;주소: 서울 ○○구 ○○로 12&#10;영업시간 11:00 - 21:00&#10;대표 메뉴 9,000원" required></textarea>
+            </label>
+            <div class="form-actions">
+              <button class="btn-primary" type="submit">추가하기</button>
+              <span id="form-msg" class="form-msg" role="status"></span>
+            </div>
+          </form>
+        </details>
+
+        <div id="view" class="view"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/samples.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
