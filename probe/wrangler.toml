@@ -1,0 +1,24 @@
+name = "galpi-probe"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 10분마다 첨부 주소 확인(받은 뒤 1·6·24·72시간)을 돌린다.
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+GRAPH_HOST = "graph.instagram.com"   # Unified Login으로 설정했다면 graph.facebook.com
+GRAPH_VERSION = "v27.0"
+REPLY = "on"                          # 테스터에게 받은 내용 답장. 끄려면 "off"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "galpi-probe"
+database_id = "00000000-0000-0000-0000-000000000000"  # 배포 전에 `wrangler d1 create galpi-probe` 결과로 바꾼다
+migrations_dir = "migrations"
+
+# 비밀값은 여기에 쓰지 않는다. `wrangler secret put 이름` 또는 Cloudflare 대시보드에서 넣는다.
+#   IG_APP_SECRET    Meta 앱의 Instagram 앱 시크릿 (웹훅 서명 확인)
+#   IG_VERIFY_TOKEN  웹훅 등록 때 직접 정하는 아무 문자열
+#   IG_ACCESS_TOKEN  봇 계정의 Instagram 액세스 토큰
+#   ADMIN_KEY        결과표 비밀번호 (16자 이상)
