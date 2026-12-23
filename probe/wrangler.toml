@@ -14,7 +14,7 @@ REPLY = "on"                          # 테스터에게 받은 내용 답장. �
 [[d1_databases]]
 binding = "DB"
 database_name = "galpi-probe"
-database_id = "00000000-0000-0000-0000-000000000000"  # 배포 전에 `wrangler d1 create galpi-probe` 결과로 바꾼다
+database_id = "b5579985-ad63-413f-91a9-efc4138db26c"  # galpi-probe (Cloudflare 계정에 생성됨)
 migrations_dir = "migrations"
 
 # 비밀값은 여기에 쓰지 않는다. `wrangler secret put 이름` 또는 Cloudflare 대시보드에서 넣는다.
