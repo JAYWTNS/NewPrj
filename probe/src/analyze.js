@@ -64,6 +64,7 @@ export function scheduleChecks(summary, receivedAt) {
   for (const a of summary.attachments) {
     for (const u of a.urls) {
       if (!URL_KEY_RE.test(u.path)) continue;
+      if (u.host.endsWith('instagram.com')) continue; // 파일이 아니라 웹페이지 주소라 자동으로 열지 않는다
       for (const age of CHECK_AGES) rows.push({ url: u.url, label: u.path, due_at: receivedAt + age.ms, age_label: age.label });
     }
   }

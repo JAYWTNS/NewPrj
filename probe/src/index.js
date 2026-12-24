@@ -19,11 +19,17 @@ function authorized(request, env) {
 }
 const askLogin = () => new Response('로그인이 필요해요.', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="galpi-probe", charset="UTF-8"' } });
 
-/** 주소를 열어 상태만 기록한다. 내용은 저장하지 않는다. */
+/** 주소를 열어 상태만 기록한다. 사진·영상 내용은 저장하지 않고, 웹페이지가 오면 원인 확인용으로 앞부분만 남긴다. */
 export async function checkUrl(url, fetchImpl = fetch) {
   try {
-    const res = await fetchImpl(url, { method: 'GET', redirect: 'follow' });
+    const res = await fetchImpl(url, { method: 'GET', redirect: 'follow', headers: { 'User-Agent': 'GalpiProbe/0.1', Accept: 'image/*,video/*,*/*' } });
     const bytes = Number(res.headers.get('content-length')) || null;
+    if ((res.headers.get('content-type') || '').startsWith('text/html')) {
+      const html = await res.text();
+      const metas = (html.match(/<meta[^>]+(?:og:|twitter:)[^>]+>/g) || []).slice(0, 12).map((m) => m.slice(0, 200));
+      const note = { finalUrl: String(res.url).split('?')[0], length: html.length, title: (html.match(/<title[^>]*>([^<]*)/) || [])[1] || '', metas, head: html.slice(0, 400) };
+      return { status: res.status, content_type: res.headers.get('content-type'), bytes: null, error: JSON.stringify(note) };
+    }
     if (res.body && res.body.cancel) await res.body.cancel();
     return { status: res.status, content_type: res.headers.get('content-type'), bytes, error: null };
   } catch (err) {
