@@ -66,6 +66,15 @@ export function fetchProfile(env, igsid, fetchImpl = fetch) {
   return getJson(fetchImpl, `${graph(env)}/${encodeURIComponent(igsid)}?fields=${fields}`, env.IG_ACCESS_TOKEN);
 }
 
+/** 메시지 조회 API로 공유 항목의 원본 링크나 나머지 사진을 얻을 수 있는지 본다. */
+export async function fetchMessage(env, mid, fetchImpl = fetch) {
+  const out = {};
+  for (const fields of ['shares', 'shares{link,name,description,id}', 'attachments', 'story,message,from']) {
+    out[fields] = await getJson(fetchImpl, `${graph(env)}/${encodeURIComponent(mid)}?fields=${fields}`, env.IG_ACCESS_TOKEN);
+  }
+  return out;
+}
+
 /** 0단계 확인 3번: 공유된 게시물의 미디어 ID로 원본 주소(permalink)를 얻을 수 있는지. 남의 게시물이면 실패가 예상된다. */
 export function fetchMedia(env, mediaId, fetchImpl = fetch) {
   const fields = 'id,media_type,permalink,media_url,thumbnail_url,caption,children{media_type,media_url}';

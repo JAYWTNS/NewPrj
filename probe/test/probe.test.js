@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { verifySignature, verifyChallenge, incomingMessages, hmacHex, splitMessage, subscribeBot } from '../src/meta.js';
 import { analyze, scheduleChecks, replyText, findUrls } from '../src/analyze.js';
-import worker, { processMessage, runDueChecks, loadReport } from '../src/index.js';
+import worker, { processMessage, runDueChecks, runMessageLookups, loadReport } from '../src/index.js';
 import { renderHtml } from '../src/report.js';
 import { fakeD1 } from './fake-d1.js';
 import * as fx from './fixtures.js';
@@ -175,4 +175,11 @@ test('연결: 봇 계정만 구독하고, 없으면 구독하지 않는다', asy
   assert.deepEqual(calls, ['GET /v27.0/me/assigned_instagram_accounts', 'POST /v27.0/2/subscribed_apps']);
   assert.equal((await subscribeBot(env({ BOT_USERNAME: 'other' }), f)).ok, false);
   assert.equal(calls.length, 3);
+});
+
+test('메시지 조회: 공유 메시지마다 한 번만 조회한다', async () => {
+  const e = env({ REPLY: 'off' });
+  await processMessage(e, incomingMessages(fx.igPost)[0], fakeFetch(), 1000);
+  assert.equal(await runMessageLookups(e, fakeFetch()), 1);
+  assert.equal(await runMessageLookups(e, fakeFetch()), 0);
 });

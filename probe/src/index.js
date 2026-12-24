@@ -1,5 +1,5 @@
 /* 갈피 0단계 검증봇. 인스타 DM 웹훅을 받아 무엇이 오는지 기록하고 결과표를 보여 준다. */
-import { verifyChallenge, verifySignature, incomingMessages, fetchProfile, fetchMedia, sendText, subscribeBot, safeEqual } from './meta.js';
+import { verifyChallenge, verifySignature, incomingMessages, fetchProfile, fetchMedia, fetchMessage, sendText, subscribeBot, safeEqual } from './meta.js';
 import { analyze, scheduleChecks, replyText } from './analyze.js';
 import { buildReport, renderHtml } from './report.js';
 
@@ -43,6 +43,18 @@ export async function runDueChecks(env, fetchImpl = fetch, now = Date.now(), lim
     const r = await checkUrl(row.url, fetchImpl);
     await env.DB.prepare('UPDATE url_checks SET checked_at = ?, status = ?, content_type = ?, bytes = ?, error = ? WHERE id = ?')
       .bind(Date.now(), r.status, r.content_type, r.bytes, r.error, row.id).run();
+  }
+  return results.length;
+}
+
+/** 공유 메시지를 메시지 조회 API로 한 번씩 다시 읽어 본다. 결과는 url_checks에 label='message_api'로 남긴다. */
+export async function runMessageLookups(env, fetchImpl = fetch) {
+  if (!env.IG_ACCESS_TOKEN) return 0;
+  const { results } = await env.DB.prepare("SELECT mid FROM messages WHERE kind IN ('ig_post','ig_reel') AND mid NOT IN (SELECT mid FROM url_checks WHERE label = 'message_api') ORDER BY received_at DESC LIMIT 5").all();
+  for (const { mid } of results) {
+    const r = await fetchMessage(env, mid, fetchImpl);
+    await env.DB.prepare("INSERT INTO url_checks (mid, url, label, due_at, age_label, checked_at, status, error) VALUES (?, '', 'message_api', 0, '조회', ?, ?, ?)")
+      .bind(mid, Date.now(), r.shares.status, JSON.stringify(r)).run();
   }
   return results.length;
 }
@@ -132,5 +144,6 @@ export default {
 
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runDueChecks(env));
+    ctx.waitUntil(runMessageLookups(env));
   },
 };
