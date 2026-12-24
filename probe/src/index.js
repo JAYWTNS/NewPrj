@@ -1,5 +1,5 @@
 /* 갈피 0단계 검증봇. 인스타 DM 웹훅을 받아 무엇이 오는지 기록하고 결과표를 보여 준다. */
-import { verifyChallenge, verifySignature, incomingMessages, fetchProfile, fetchMedia, sendText, safeEqual } from './meta.js';
+import { verifyChallenge, verifySignature, incomingMessages, fetchProfile, fetchMedia, sendText, subscribeBot, safeEqual } from './meta.js';
 import { analyze, scheduleChecks, replyText } from './analyze.js';
 import { buildReport, renderHtml } from './report.js';
 
@@ -63,7 +63,7 @@ export async function processMessage(env, m, fetchImpl = fetch, now = Date.now()
   }
 
   if (env.IG_ACCESS_TOKEN && env.REPLY !== 'off') {
-    const status = await sendText(env, m.sender.id, replyText(summary, profile), fetchImpl);
+    const status = await sendText(env, m.recipient.id, m.sender.id, replyText(summary, profile), fetchImpl);
     await env.DB.prepare('UPDATE messages SET reply_status = ? WHERE mid = ?').bind(status, m.message.mid).run();
   }
   return 'processed';
@@ -105,6 +105,13 @@ export default {
         return text(JSON.stringify({ report, raw: raw.map((r) => ({ ...r, body: JSON.parse(r.body) })) }, null, 2), 200, 'application/json; charset=utf-8');
       }
       return text(renderHtml(report), 200, 'text/html; charset=utf-8');
+    }
+
+    if (url.pathname === '/setup') {
+      if (!authorized(request, env)) return askLogin();
+      if (!env.IG_ACCESS_TOKEN) return text('IG_ACCESS_TOKEN이 아직 없어요.', 400);
+      const r = await subscribeBot(env);
+      return text(r.ok ? '연결 완료! 봇이 받은 DM이 이제 검증봇으로 와요.' : `실패: ${r.step}\n${JSON.stringify(r, null, 2)}`, r.ok ? 200 : 502);
     }
 
     if (url.pathname === '/purge' && request.method === 'POST') {

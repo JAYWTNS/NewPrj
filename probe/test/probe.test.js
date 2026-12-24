@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { verifySignature, verifyChallenge, incomingMessages, hmacHex, splitMessage } from '../src/meta.js';
+import { verifySignature, verifyChallenge, incomingMessages, hmacHex, splitMessage, subscribeBot } from '../src/meta.js';
 import { analyze, scheduleChecks, replyText, findUrls } from '../src/analyze.js';
 import worker, { processMessage, runDueChecks, loadReport } from '../src/index.js';
 import { renderHtml } from '../src/report.js';
@@ -17,7 +17,7 @@ function fakeFetch() {
     calls.push({ url: String(url), method: init.method || 'GET', body: init.body });
     const u = new URL(url);
     if (u.hostname === 'lookaside.fbsbx.com') return new Response('x'.repeat(10), { status: 200, headers: { 'content-type': 'image/jpeg', 'content-length': '10' } });
-    if (u.pathname.endsWith('/me/messages')) return new Response('{"message_id":"m"}', { status: 200 });
+    if (u.pathname.endsWith('/messages')) return new Response('{"message_id":"m"}', { status: 200 });
     if (u.searchParams.get('fields')?.includes('is_user_follow_business')) return Response.json({ username: 'tester', is_user_follow_business: true });
     if (u.searchParams.get('fields')?.includes('permalink')) return Response.json({ error: { message: 'Unsupported get request' } }, { status: 400 });
     return new Response('not found', { status: 404 });
@@ -94,7 +94,7 @@ test('처리: 팔로우 확인, 미디어 조회, 즉시 주소 확인, 답장�
   assert.equal(row.reply_status, 'ok');
   const done = await e.DB.prepare('SELECT COUNT(*) n FROM url_checks WHERE checked_at IS NOT NULL').first();
   assert.equal(done.n, 1, '0분 확인만 바로 실행');
-  const reply = f.calls.find((c) => c.url.endsWith('/me/messages'));
+  const reply = f.calls.find((c) => c.url.endsWith(`/${fx.BOT_ID}/messages`));
   assert.equal(JSON.parse(reply.body).recipient.id, fx.USER_ID);
 });
 
@@ -162,4 +162,17 @@ test('HTTP: 결과표는 로그인 없이 볼 수 없다', async () => {
   assert.equal(ok.status, 200);
   const short = await worker.fetch(new Request('https://p/report', { headers: { Authorization: 'Basic ' + btoa('admin:short') } }), env({ ADMIN_KEY: 'short' }), ctx());
   assert.equal(short.status, 401, '짧은 비밀번호는 거부');
+});
+
+test('연결: 봇 계정만 구독하고, 없으면 구독하지 않는다', async () => {
+  const calls = [];
+  const f = async (url, init) => {
+    calls.push(`${init.method} ${new URL(url).pathname}`);
+    if (url.includes('assigned_instagram_accounts')) return Response.json({ data: [{ id: '1', username: 'personal' }, { id: '2', username: 'galpi.official' }] });
+    return Response.json({ success: true });
+  };
+  assert.equal((await subscribeBot(env({ BOT_USERNAME: 'galpi.official' }), f)).ok, true);
+  assert.deepEqual(calls, ['GET /v27.0/me/assigned_instagram_accounts', 'POST /v27.0/2/subscribed_apps']);
+  assert.equal((await subscribeBot(env({ BOT_USERNAME: 'other' }), f)).ok, false);
+  assert.equal(calls.length, 3);
 });

@@ -46,11 +46,11 @@ export function incomingMessages(body) {
   return out;
 }
 
-const graph = (env) => `https://${env.GRAPH_HOST || 'graph.instagram.com'}/${env.GRAPH_VERSION || 'v27.0'}`;
+const graph = (env) => `https://${env.GRAPH_HOST || 'graph.facebook.com'}/${env.GRAPH_VERSION || 'v27.0'}`;
 
-async function getJson(fetchImpl, url, token) {
+async function getJson(fetchImpl, url, token, method = 'GET') {
   try {
-    const res = await fetchImpl(url, { headers: { Authorization: 'Bearer ' + token } });
+    const res = await fetchImpl(url, { method, headers: { Authorization: 'Bearer ' + token } });
     const text = await res.text();
     let data;
     try { data = JSON.parse(text); } catch (e) { data = { raw: text.slice(0, 500) }; }
@@ -70,6 +70,20 @@ export function fetchProfile(env, igsid, fetchImpl = fetch) {
 export function fetchMedia(env, mediaId, fetchImpl = fetch) {
   const fields = 'id,media_type,permalink,media_url,thumbnail_url,caption,children{media_type,media_url}';
   return getJson(fetchImpl, `${graph(env)}/${encodeURIComponent(mediaId)}?fields=${fields}`, env.IG_ACCESS_TOKEN);
+}
+
+/**
+ * 봇 계정이 받은 메시지를 이 앱의 웹훅으로 보내도록 켠다.
+ * 토큰에 다른 계정이 함께 연결돼 있어도 BOT_USERNAME 계정만 켠다.
+ */
+export async function subscribeBot(env, fetchImpl = fetch) {
+  const list = await getJson(fetchImpl, `${graph(env)}/me/assigned_instagram_accounts?fields=id,username`, env.IG_ACCESS_TOKEN);
+  if (!list.ok) return { ok: false, step: '계정 조회', status: list.status, detail: list.data };
+  const accounts = list.data.data || [];
+  const bot = accounts.find((a) => a.username === env.BOT_USERNAME);
+  if (!bot) return { ok: false, step: '봇 계정 찾기', detail: { 찾는_계정: env.BOT_USERNAME, 연결된_계정: accounts.map((a) => a.username) } };
+  const sub = await getJson(fetchImpl, `${graph(env)}/${encodeURIComponent(bot.id)}/subscribed_apps?subscribed_fields=messages`, env.IG_ACCESS_TOKEN, 'POST');
+  return { ok: sub.ok && sub.data.success === true, step: '웹훅 구독', status: sub.status, detail: sub.data };
 }
 
 /** 메시지 한 통은 1000바이트까지라 넘으면 줄 단위로 나눈다. */
@@ -94,9 +108,9 @@ export function splitMessage(text, limit = 1000) {
 }
 
 /** 테스터에게 무엇을 받았는지 바로 알려 준다. 사용자가 보낸 뒤 24시간 안에만 보낼 수 있다. */
-export async function sendText(env, igsid, text, fetchImpl = fetch) {
+export async function sendText(env, botId, igsid, text, fetchImpl = fetch) {
   for (const part of splitMessage(text)) {
-    const res = await fetchImpl(`${graph(env)}/me/messages`, {
+    const res = await fetchImpl(`${graph(env)}/${encodeURIComponent(botId)}/messages`, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.IG_ACCESS_TOKEN, 'Content-Type': 'application/json' },
       body: JSON.stringify({ recipient: { id: igsid }, message: { text: part } }),

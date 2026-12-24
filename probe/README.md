@@ -27,12 +27,11 @@
 
 ### 2. Meta 개발자 앱 (20~30분)
 1. [developers.facebook.com/apps](https://developers.facebook.com/apps)에서 개발자로 등록하고 **앱 만들기**를 누릅니다.
-2. 사용 사례 **기타(Other)**, 앱 유형 **비즈니스(Business)**를 고르고, 이름(예: 갈피)을 넣습니다.
-3. 제품 목록에서 **Instagram → 설정(Set up)**을 누릅니다. **API setup with Instagram login**이 자동으로 추가됩니다.
-   - Meta는 새 연동에 "Unified Login"을 권장하지만, 이 방식은 비즈니스 포트폴리오가 필요합니다. 검증 단계에서는 Instagram login이 더 간단합니다. 검증봇은 두 방식을 모두 지원합니다(`GRAPH_HOST` 설정).
-4. **액세스 토큰 생성**에서 1번에서 만든 봇 계정을 추가하고 로그인합니다. 나오는 토큰을 **IG_ACCESS_TOKEN**으로 씁니다.
-5. 같은 화면의 **Instagram 앱 시크릿**을 **IG_APP_SECRET**으로 씁니다.
-6. 권한은 `instagram_business_basic`, `instagram_business_manage_messages`이 필요합니다(기본으로 들어 있음).
+2. 사용 사례 **Instagram에서 메시지 및 콘텐츠 관리**를 고르고, 이름(예: Galpi)을 넣습니다.
+3. **비즈니스 포트폴리오**를 만들어 앱에 연결하고, 봇 계정을 포트폴리오에 추가합니다. 새 앱은 Unified Login만 쓸 수 있고 여기에 포트폴리오가 필요합니다.
+4. 이용 사례 → 맞춤 설정 → **API setup with Unified login → 2. 액세스 토큰 생성**에서 봇 계정을 Instagram 테스터로 초대하고, 인스타 웹에서 수락한 뒤 **토큰 생성**을 누릅니다. 나오는 토큰을 **IG_ACCESS_TOKEN**으로 씁니다(한 번만 보입니다).
+5. **앱 설정 → 기본 설정**의 **앱 시크릿**을 **IG_APP_SECRET**으로 씁니다.
+6. 권한은 `instagram_basic`, `instagram_manage_messages`이 필요합니다(기본으로 들어 있음).
 
 > 토큰과 시크릿은 채팅에 붙여 넣지 마세요. 아래 4번처럼 Cloudflare 대시보드에만 넣습니다.
 
@@ -66,17 +65,17 @@
 
 | 이름 | 값 |
 |---|---|
-| `IG_APP_SECRET` | 2-5의 Instagram 앱 시크릿 |
+| `IG_APP_SECRET` | Meta 앱 설정 → 기본 설정의 **앱 시크릿** |
 | `IG_ACCESS_TOKEN` | 2-4의 액세스 토큰 |
 | `IG_VERIFY_TOKEN` | 직접 정하는 아무 문자열 (예: 길고 무작위한 영문+숫자) |
 | `ADMIN_KEY` | 결과표 비밀번호. 16자 이상 |
 
 ### 5. 웹훅 연결 (5분)
-1. Meta 앱 → Instagram → API setup with Instagram login → **웹훅 구성(Configure webhooks)**으로 갑니다.
+1. Meta 앱 → Instagram → API setup with Unified login → **웹훅 구성(Configure webhooks)**으로 갑니다.
 2. **콜백 URL**에 `https://galpi-probe.<계정이름>.workers.dev/webhook`을 넣습니다.
 3. **확인 토큰(Verify token)**에 `IG_VERIFY_TOKEN`과 같은 값을 넣고 저장합니다. 검증봇이 바로 응답하면 저장이 됩니다.
 4. 구독 필드에서 **messages**가 켜져 있는지 확인합니다.
-5. 봇 계정의 웹훅 구독도 켭니다(토큰 생성 화면의 Webhook Subscription 토글).
+5. 브라우저로 `https://galpi-probe.<계정이름>.workers.dev/setup`을 열어 봇 계정의 웹훅 구독을 켭니다(아이디 `admin`, 비밀번호 `ADMIN_KEY`).
 
 ---
 
