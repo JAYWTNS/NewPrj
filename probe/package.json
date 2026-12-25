@@ -1,0 +1,17 @@
+{
+  "name": "galpi-probe",
+  "private": true,
+  "type": "module",
+  "description": "갈피 0단계 기술 검증: 인스타 DM 공유 웹훅에 무엇이 오는지 기록한다",
+  "scripts": {
+    "test": "node --test --no-warnings test/*.test.js",
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply galpi-probe --local",
+    "db:remote": "wrangler d1 migrations apply galpi-probe --remote",
+    "deploy": "wrangler deploy",
+    "simulate": "node scripts/simulate.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

@@ -1,0 +1,25 @@
+name = "galpi-probe"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 10분마다 첨부 주소 확인(받은 뒤 1·6·24·72시간)을 돌린다.
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+GRAPH_HOST = "graph.facebook.com"    # Unified Login 기준
+BOT_USERNAME = "galpi.official"       # /setup이 웹훅을 켤 봇 계정
+GRAPH_VERSION = "v27.0"
+REPLY = "on"                          # 테스터에게 받은 내용 답장. 끄려면 "off"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "galpi-probe"
+database_id = "b5579985-ad63-413f-91a9-efc4138db26c"  # galpi-probe (Cloudflare 계정에 생성됨)
+migrations_dir = "migrations"
+
+# 비밀값은 여기에 쓰지 않는다. `wrangler secret put 이름` 또는 Cloudflare 대시보드에서 넣는다.
+#   IG_APP_SECRET    Meta 앱 설정 → 기본 설정의 앱 시크릿 (웹훅 서명 확인)
+#   IG_VERIFY_TOKEN  웹훅 등록 때 직접 정하는 아무 문자열
+#   IG_ACCESS_TOKEN  API setup with Unified login에서 만든 봇 계정 액세스 토큰
+#   ADMIN_KEY        결과표 비밀번호 (16자 이상)
